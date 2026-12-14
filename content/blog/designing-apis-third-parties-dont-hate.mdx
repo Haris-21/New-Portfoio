@@ -1,0 +1,27 @@
+---
+title: "Designing APIs Third-Party Developers Don't Hate"
+slug: "designing-apis-third-parties-dont-hate"
+excerpt: "Versioning, error shapes, and rate-limit headers — the boring API decisions that determine whether people actually adopt your integration."
+coverImage: "/images/blog/api-design.svg"
+date: "2026-01-18"
+readingTime: "7 min read"
+tags: ["API", "Backend", "DX"]
+---
+
+Nobody adopts an API because of its features. They adopt it because integrating it didn't ruin their week.
+
+## Version from the URL, not a header
+
+Header-based versioning is technically cleaner and practically invisible — developers forget it exists until something breaks silently. Putting the version in the URL (`/v1/orders`) is unglamorous and impossible to miss.
+
+## Errors need a shape, not just a message
+
+A consistent error envelope — `code`, `message`, `field` — lets client code branch on `code` instead of string-matching `message`. Once you ship a human-readable-only error, someone's production code is parsing it with a regex within a month.
+
+## Rate limits should be visible before they're hit
+
+Returning `X-RateLimit-Remaining` on every response, not just the 429, lets client libraries back off proactively instead of reactively. It's a small header that prevents a large class of support tickets.
+
+## Documentation is part of the API, not a separate deliverable
+
+If the example in your docs doesn't run against a live sandbox, it will drift out of date within two releases. Generate docs from the same OpenAPI spec that powers your validation.

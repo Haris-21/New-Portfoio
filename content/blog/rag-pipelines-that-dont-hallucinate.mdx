@@ -1,0 +1,27 @@
+---
+title: "RAG Pipelines That Don't Hallucinate (As Much)"
+slug: "rag-pipelines-that-dont-hallucinate"
+excerpt: "The retrieval step matters more than the model. Notes on chunking, re-ranking, and confidence thresholds from six production RAG builds."
+coverImage: "/images/blog/rag-pipelines.svg"
+date: "2026-05-12"
+readingTime: "8 min read"
+tags: ["AI", "RAG", "Backend"]
+---
+
+Most teams building a retrieval-augmented assistant spend their first two weeks picking a model and their last two weeks fixing retrieval. That order should probably be reversed.
+
+## The chunking decision nobody questions
+
+The default advice — split documents into fixed-size chunks with some overlap — works fine for prose. It falls apart on structured docs: pricing tables, API references, anything with meaningful hierarchy. For one client's documentation site, switching from fixed-size chunking to a heading-aware splitter that kept each section intact cut irrelevant retrievals by roughly a third.
+
+## Re-ranking is worth the extra hop
+
+A first-pass vector search over-indexes on lexical similarity. Adding a lightweight re-ranking step after retrieval — even a cheap cross-encoder — consistently pushed the *actually* relevant chunk into the top three results instead of position seven.
+
+## Confidence thresholds decide trust
+
+The feature that mattered most to end users wasn't accuracy — it was knowing when the system didn't know. Tuning a confidence threshold against six months of real support tickets, then routing anything below it to a human, did more for user trust than any prompt tweak.
+
+## What I'd tell a team starting today
+
+Spend your first sprint on the retrieval pipeline and evaluation harness, not the prompt. The model call is the easy 20%.

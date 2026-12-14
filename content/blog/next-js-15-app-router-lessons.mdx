@@ -1,0 +1,27 @@
+---
+title: "What I'd Do Differently on My Next App Router Project"
+slug: "next-js-15-app-router-lessons"
+excerpt: "Server components, streaming, and cache invalidation lessons learned the hard way across three production Next.js migrations."
+coverImage: "/images/blog/app-router.svg"
+date: "2026-03-02"
+readingTime: "10 min read"
+tags: ["Next.js", "React", "Performance"]
+---
+
+Three App Router migrations later, here's what I'd change if I were starting over.
+
+## Default to server components, opt into client ones deliberately
+
+The temptation is to mark a component `"use client"` the moment you need a single `useState`. Instead, push interactivity down to the smallest possible leaf component — a button, a toggle — and keep everything around it on the server. It's a bigger refactor up front and a much smaller bundle later.
+
+## Cache invalidation needs a plan before you write your first fetch
+
+`revalidateTag` and `revalidatePath` are powerful, but only if your data-fetching functions were tagged consistently from day one. Retrofitting a tagging strategy onto fifty existing fetch calls is a miserable afternoon — decide it before you write the second one.
+
+## Streaming changes how you think about loading states
+
+`loading.tsx` and `Suspense` boundaries mean loading states are a layout decision, not a component decision. Map out which parts of a page can stream independently before you build the page, not after.
+
+## Route handlers are just as capable as a separate API service, until they're not
+
+For most projects, Route Handlers replace a standalone backend entirely. The exception is anything long-running or stateful — those still want a real service behind a queue.

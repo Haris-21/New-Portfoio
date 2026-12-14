@@ -1,0 +1,11 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="hsl(217 60% 12%)"/>
+      <stop offset="100%" stop-color="hsl(247 55% 20%)"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g)"/>
+  <line x1="0" y1="560" x2="1200" y2="560" stroke="hsla(0,0%,100%,0.15)" stroke-width="1"/>
+  <text x="60" y="340" font-family="'Space Grotesk', Arial, sans-serif" font-size="46" font-weight="700" fill="#F7F6F2" width="1080">RAG Pipelines That Don't Hallucinate</text>
+</svg>

@@ -1,0 +1,27 @@
+---
+title: "Offline-First Sync Without Losing Your Mind"
+slug: "offline-first-mobile-sync"
+excerpt: "A conflict-resolution strategy for offline-first apps that doesn't require a distributed-systems PhD to reason about."
+coverImage: "/images/blog/offline-sync.svg"
+date: "2025-11-04"
+readingTime: "9 min read"
+tags: ["Mobile", "React Native", "Architecture"]
+---
+
+Offline-first sounds like a checkbox until you hit your first merge conflict between two devices that were both "right."
+
+## Pick a conflict strategy before you need one
+
+Last-write-wins is fine for most fields and wrong for a few — inventory counts, financial totals, anything additive. Decide per-field, not per-app, which strategy applies, and write it down before the first bug report forces the conversation.
+
+## The sync queue is the product, not an implementation detail
+
+Treat the local write queue as a first-class piece of UI state. Users trust an offline app more when they can see "3 changes pending sync" than when everything looks saved and might not be.
+
+## Idempotency keys save you from double-submits
+
+Every mutation that leaves the device needs a client-generated ID attached before it's queued. Retried requests after a flaky connection are indistinguishable from duplicate ones without it.
+
+## Test on an actual bad connection, not just airplane mode
+
+Airplane mode is binary. Real field conditions are intermittent, high-latency, and inconsistent — throttle to a slow, lossy connection in testing, not just fully offline.
