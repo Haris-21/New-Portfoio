@@ -1,0 +1,94 @@
+
+name: Production Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  validate:
+    name: Quality & Security Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm audit --audit-level=high || true
+
+  deploy-prod:
+    name: Migrate DB & Deploy Production
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # 1. Create a pre-migration Neon snapshot from "production"
+      - name: Create Pre-Migration Backup Branch
+        id: backup
+        uses: neondatabase/create-branch-action@v6
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          branch_name: backup/pre-deploy-${{ github.run_id }}
+          parent_branch: production
+          api_key: ${{ secrets.NEON_API_KEY }}
+
+      - name: Mask Backup Credentials
+        run: |
+          echo "::add-mask::${{ steps.backup.outputs.db_url }}"
+          echo "::add-mask::${{ steps.backup.outputs.db_url_pooled }}"
+          echo "::add-mask::${{ steps.backup.outputs.password }}"
+
+      # 2. Apply any pending Drizzle migrations to Production
+      - name: Run Drizzle Migrations (Production)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx drizzle-kit migrate
+
+      # 3. Build & Deploy to Vercel Production
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+
+      - name: Pull Vercel Production Env
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project (Production)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy Prebuilt Production
+        id: deploy
+        run: |
+          set -euo pipefail
+          URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} | tr -d '[:space:]')
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      # 4. Smoke test live & SEO endpoints against the deployed URL
+      - name: Verify Live Endpoints
+        run: |
+          TARGET="${{ steps.deploy.outputs.url }}"
+          for path in "/" "/api/health" "/sitemap.xml" "/robots.txt" "/rss.xml" "/admin/login"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 5 "${TARGET}${path}")
+            echo "${path} -> HTTP ${code}"
+            test "$code" -eq 200
+          done
