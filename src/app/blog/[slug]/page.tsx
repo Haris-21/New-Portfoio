@@ -54,7 +54,7 @@ export default async function BlogPostPage({
 
   return (
     <>
-      <Navbar nav={nav} name={personal.name} />
+      <Navbar nav={nav} name={personal.initials} />
       <main className="mx-auto max-w-2xl px-6 pb-24 pt-32">
         <Link
           href="/#blog"
