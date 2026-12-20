@@ -62,7 +62,7 @@ jobs:
       - name: Run Drizzle Migrations (Preview)
         env:
           DATABASE_URL: ${{ steps.neon.outputs.db_url }}
-        run: npx drizzle-kit migrate
+        run: node scripts/migrate.mjs
 
       # 3. Build & Deploy prebuilt artifact to Vercel Preview
       - name: Install Vercel CLI
